@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClickUp Timer</title>
+    <meta name="description" content="Full-screen timer for your active ClickUp tasks">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiQ2xpY2tVcCBUaW1lciIsInNob3J0X25hbWUiOiJDVSBUaW1lciIsImRlc2NyaXB0aW9uIjoiRnVsbC1zY3JlZW4gdGltZXIgZm9yIHlvdXIgYWN0aXZlIENsaWNrVXAgdGFza3MiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6ImZ1bGxzY3JlZW4iLCJ0aGVtZV9jb2xvciI6IiM3YzNhZWQiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzA5MDkwYiIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJSFpwWlhkQ2IzZzlJakFnTUNBMU1USWdOVEV5SWo0OFpHVm1jejQ4YkdsdVpXRnlSM0poWkdsbGJuUWdhV1E5SW1Gd1l5SWdlREU5SWpBaUlIa3hQU0l4SWlCNE1qMGlNQ0lnZVRJOUlqRWlMejQ4TDJSbFpuTStQSEpsWTNRZ2QybGtkR2c5SWpVeE1pSWdhR1ZwWjJoMFBTSTFNVElpSUdacGJHdzlJblZ5YkNna1lYQmpLU0l2UGp4amFYSmpiR1VnWTNnOUlqSTFOaUlnWTNrOUlqSTFOaUlnY2owaU9UWWlJR1pwYkd3OUlpTTNZek5oWldRaUx6NDhkR1Y0ZENCNFBTSTFOQ0lpSUhrOUlqSTJNQ0lnZEdWNGRDMWhibU5vYjNJOUltMXBaR1JzWlNJZ1ptbHNiRDBpZDJocGRHVWlQa05NUEM5MFpYaDBQand2YzNabkVRRUJBUT09IiwidHlwZSI6ImltYWdlL3N2Zyt4bWwiLCJzaXplcyI6IjUxMng1MTIifV19">
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ClickUp Timer">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImFwYyIgeDE9IjAiIHkxPSIxIiB4Mj0iMCIgeTI9IjEiLz48L2RlZnM+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIGZpbGw9InVybCgjYXBjKSIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iOTYiIGZpbGw9IiM3YzNhZWQiLz48dGV4dCB4PSI1NCIgeT0iMjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSI+Q0w8L3RleHQ+PC9zdmc+">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .background-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .shape {
+            position: absolute;
+            background: linear-gradient(45deg, #7c3aed, #06b6d4);
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .shape:nth-child(1) { width: 80px; height: 80px; top: 20%; left: 10%; animation-delay: 0s; }
+        .shape:nth-child(2) { width: 60px; height: 60px; top: 60%; right: 15%; animation-delay: -5s; }
+        .shape:nth-child(3) { width: 40px; height: 40px; bottom: 30%; left: 20%; animation-delay: -10s; }
+        .shape:nth-child(4) { width: 70px; height: 70px; top: 10%; right: 30%; animation-delay: -15s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+            50% { transform: translateY(-30px) rotate(180deg); opacity: 0.8; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .setup-screen {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .timer-screen {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+        }
+
+        .setup-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-group {
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus {
+            outline: none;
+            border-color: #7c3aed;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .timer-display {
+            font-size: 8rem;
+            font-weight: 300;
+            background: linear-gradient(135deg, #7c3aed, #06b6d4, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 2rem 0;
+            text-shadow: 0 0 40px rgba(124, 58, 237, 0.3);
+            line-height: 1;
+        }
+
+        .task-title {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #f8fafc;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .task-info {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            margin-bottom: 3rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 3rem;
+        }
+
+        .control-btn {
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fecaca;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            .timer-display {
+                font-size: 6rem;
+            }
+            
+            .task-title {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .control-btn {
+                width: 100%;
+            }
+        }
+
+        .help-text {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-animation">
+        <div class="floating-shapes">
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="setup-screen" id="setupScreen">
+            <h1 class="logo">ClickUp Timer</h1>
+            <div class="setup-card">
+                <div class="input-group">
+                    <label for="apiToken">ClickUp API Token</label>
+                    <input type="password" id="apiToken" placeholder="pk_...">
+                    <div class="help-text">
+                        Get your API token from ClickUp Settings → Apps → Generate New Token
+                    </div>
+                </div>
+                <button class="btn" id="connectBtn">Connect to ClickUp</button>
+                <div id="error" class="error" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="timer-screen" id="timerScreen">
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>Connected</span>
+            </div>
+            
+            <div class="task-title" id="taskTitle">No active task</div>
+            <div class="task-info" id="taskInfo">Start a timer in ClickUp to see it here</div>
+            <div class="timer-display" id="timerDisplay">00:00:00</div>
+            
+            <div class="controls">
+                <button class="control-btn" id="refreshBtn">Refresh</button>
+                <button class="control-btn" id="settingsBtn">Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ClickUpTimer {
+            constructor() {
+                this.apiToken = localStorage.getItem('clickup_token');
+                this.currentTimer = null;
+                this.timerInterval = null;
+                this.refreshInterval = null;
+                
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                
+                if (this.apiToken) {
+                    this.showTimerScreen();
+                    this.startTracking();
+                } else {
+                    this.showSetupScreen();
+                }
+            }
+
+            bindEvents() {
+                document.getElementById('connectBtn').addEventListener('click', () => this.connect());
+                document.getElementById('refreshBtn').addEventListener('click', () => this.fetchCurrentTimer());
+                document.getElementById('settingsBtn').addEventListener('click', () => this.showSetupScreen());
+                
+                document.getElementById('apiToken').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.connect();
+                });
+            }
+
+            async connect() {
+                const apiToken = document.getElementById('apiToken').value.trim();
+                const connectBtn = document.getElementById('connectBtn');
+                const errorDiv = document.getElementById('error');
+                
+                if (!apiToken) {
+                    this.showError('Please enter your ClickUp API token');
+                    return;
+                }
+
+                connectBtn.innerHTML = '<div class="loading"></div>Connecting...';
+                connectBtn.disabled = true;
+                errorDiv.style.display = 'none';
+
+                try {
+                    const response = await fetch('https://api.clickup.com/api/v2/user', {
+                        headers: {
+                            'Authorization': apiToken,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Invalid API token or connection failed');
+                    }
+
+                    const userData = await response.json();
+                    
+                    this.apiToken = apiToken;
+                    localStorage.setItem('clickup_token', apiToken);
+                    
+                    this.showTimerScreen();
+                    this.startTracking();
+                    
+                } catch (error) {
+                    console.error('Connection error:', error);
+                    this.showError('Failed to connect: ' + error.message);
+                } finally {
+                    connectBtn.innerHTML = 'Connect to ClickUp';
+                    connectBtn.disabled = false;
+                }
+            }
+
+            async fetchCurrentTimer() {
+                if (!this.apiToken) return;
+
+                try {
+                    const response = await fetch('https://api.clickup.com/api/v2/team', {
+                        headers: {
+                            'Authorization': this.apiToken,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch team data');
+                    }
+
+                    const teamData = await response.json();
+                    const teamId = teamData.teams[0].id;
+
+                    const timerResponse = await fetch(`https://api.clickup.com/api/v2/team/${teamId}/time_entries/current`, {
+                        headers: {
+                            'Authorization': this.apiToken,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (!timerResponse.ok) {
+                        throw new Error('Failed to fetch current timer');
+                    }
+
+                    const timerData = await timerResponse.json();
+                    
+                    if (timerData.data && timerData.data.length > 0) {
+                        this.currentTimer = timerData.data[0];
+                        this.updateDisplay();
+                    } else {
+                        this.currentTimer = null;
+                        this.updateDisplay();
+                    }
+
+                } catch (error) {
+                    console.error('Error fetching timer:', error);
+                    this.showNoActiveTimer();
+                }
+            }
+
+            updateDisplay() {
+                const titleEl = document.getElementById('taskTitle');
+                const infoEl = document.getElementById('taskInfo');
+                const timerEl = document.getElementById('timerDisplay');
+
+                if (this.currentTimer && this.currentTimer.task) {
+                    titleEl.textContent = this.currentTimer.task.name;
+                    infoEl.textContent = `Task ID: ${this.currentTimer.task.id}`;
+                    
+                    if (this.timerInterval) clearInterval(this.timerInterval);
+                    
+                    this.timerInterval = setInterval(() => {
+                        const startTime = parseInt(this.currentTimer.start);
+                        const currentTime = Date.now();
+                        const elapsedMs = currentTime - startTime;
+                        
+                        const hours = Math.floor(elapsedMs / 3600000);
+                        const minutes = Math.floor((elapsedMs % 3600000) / 60000);
+                        const seconds = Math.floor((elapsedMs % 60000) / 1000);
+                        
+                        timerEl.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    }, 1000);
+                    
+                } else {
+                    this.showNoActiveTimer();
+                }
+            }
+
+            showNoActiveTimer() {
+                document.getElementById('taskTitle').textContent = 'No active task';
+                document.getElementById('taskInfo').textContent = 'Start a timer in ClickUp to see it here';
+                document.getElementById('timerDisplay').textContent = '00:00:00';
+                
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            }
+
+            startTracking() {
+                this.fetchCurrentTimer();
+                
+                if (this.refreshInterval) clearInterval(this.refreshInterval);
+                this.refreshInterval = setInterval(() => {
+                    this.fetchCurrentTimer();
+                }, 30000); // Refresh every 30 seconds
+            }
+
+            showSetupScreen() {
+                document.getElementById('setupScreen').style.display = 'block';
+                document.getElementById('timerScreen').style.display = 'none';
+                
+                if (this.refreshInterval) clearInterval(this.refreshInterval);
+                if (this.timerInterval) clearInterval(this.timerInterval);
+            }
+
+            showTimerScreen() {
+                document.getElementById('setupScreen').style.display = 'none';
+                document.getElementById('timerScreen').style.display = 'block';
+            }
+
+            showError(message) {
+                const errorDiv = document.getElementById('error');
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new ClickUpTimer();
+        });
+
+        // Service Worker registration for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = `
+                    const CACHE_NAME = 'clickup-timer-v1';
+                    const urlsToCache = [
+                        '/',
+                        '/index.html'
+                    ];
+
+                    self.addEventListener('install', event => {
+                        event.waitUntil(
+                            caches.open(CACHE_NAME)
+                                .then(cache => cache.addAll(urlsToCache))
+                        );
+                    });
+
+                    self.addEventListener('fetch', event => {
+                        event.respondWith(
+                            caches.match(event.request)
+                                .then(response => {
+                                    if (response) {
+                                        return response;
+                                    }
+                                    return fetch(event.request);
+                                })
+                        );
+                    });
+                `;
+                
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                
+                navigator.serviceWorker.register(swUrl)
+                    .then(registration => console.log('SW registered'))
+                    .catch(error => console.log('SW registration failed'));
+            });
+        }
+
+        // Prevent zoom on double tap for mobile
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', event => {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
